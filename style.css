@@ -251,6 +251,7 @@ h1.name { grid-area: name; container-type: inline-size; font-weight: 900; line-h
 .nav-link { display: inline-flex; align-items: center; gap: 0.45rem; min-height: 42px; padding: 0 1rem; border-radius: 99px; color: var(--bright); text-decoration: none; font-size: 0.9rem; font-weight: 500; }
 .nav-link.active { background: var(--accent); color: var(--on-accent); }
 .icon-btn { display: inline-grid; place-items: center; flex-shrink: 0; width: 42px; height: 42px; border-radius: 50%; border: 1px solid var(--line); background: var(--card); color: var(--bright); font-size: 1.05rem; cursor: pointer; }
+.lang-btn { font: 600 0.75rem/1 var(--mono); }
 #theme-toggle .lucide-sun { display: none; }
 :root[data-theme="dark"] #theme-toggle .lucide-sun { display: block; }
 :root[data-theme="dark"] #theme-toggle .lucide-moon { display: none; }
@@ -280,7 +281,10 @@ body:has(.lightbox[open]) { overflow: hidden; }
     .avatar { justify-self: start; width: 58%; max-width: 250px; margin-bottom: 1.5rem; }
     .skill-card, .skill-card:nth-child(n) { grid-column: 1 / -1; gap: 1.5rem; }
     .nav-link .lucide { display: none; }
-    .nav-link { padding: 0 0.85rem; }
+    .nav-link { padding: 0 0.55rem; font-size: 0.8rem; }
+    .dock { gap: 0.2rem; }
+    .nav-links { gap: 0; }
+    .dock .icon-btn { width: 36px; height: 36px; }
 }
 
 @media (prefers-reduced-motion: reduce) {
