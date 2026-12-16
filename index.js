@@ -242,18 +242,19 @@ document.addEventListener("DOMContentLoaded", () => {
 
     // Switching reloads the page, so remember which block the visitor was reading
     const blocks = () => [...document.querySelectorAll("header.hero, .section, .card, .skill-card")];
-    const langToggle = document.getElementById("lang-toggle");
-    langToggle.textContent = lang === "az" ? "EN" : "AZ";
-    langToggle.setAttribute("aria-label", t(ui.language));
-    langToggle.addEventListener("click", () => {
-        const list = blocks();
-        let i = list.length - 1;
-        while (i > 0 && list[i].getBoundingClientRect().top > 100) i--;
-        try {
-            sessionStorage.setItem("place", JSON.stringify([i, list[i].getBoundingClientRect().top]));
-        } catch (e) { /* storage blocked: the page just opens at the top */ }
-        history.scrollRestoration = "manual";
-        window.toggleLang();
+    document.querySelectorAll("#lang-switch button").forEach(button => {
+        button.setAttribute("aria-pressed", button.dataset.lang === lang);
+        button.addEventListener("click", () => {
+            if (button.dataset.lang === lang) return;
+            const list = blocks();
+            let i = list.length - 1;
+            while (i > 0 && list[i].getBoundingClientRect().top > 100) i--;
+            try {
+                sessionStorage.setItem("place", JSON.stringify([i, list[i].getBoundingClientRect().top]));
+            } catch (e) { /* storage blocked: the page just opens at the top */ }
+            history.scrollRestoration = "manual";
+            window.toggleLang();
+        });
     });
 
     drawIcons();
