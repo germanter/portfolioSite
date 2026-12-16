@@ -251,7 +251,11 @@ h1.name { grid-area: name; container-type: inline-size; font-weight: 900; line-h
 .nav-link { display: inline-flex; align-items: center; gap: 0.45rem; min-height: 42px; padding: 0 1rem; border-radius: 99px; color: var(--bright); text-decoration: none; font-size: 0.9rem; font-weight: 500; }
 .nav-link.active { background: var(--accent); color: var(--on-accent); }
 .icon-btn { display: inline-grid; place-items: center; flex-shrink: 0; width: 42px; height: 42px; border-radius: 50%; border: 1px solid var(--line); background: var(--card); color: var(--bright); font-size: 1.05rem; cursor: pointer; }
-.lang-btn { font: 600 0.75rem/1 var(--mono); }
+/* Language and theme: top right, where visitors look for them */
+.prefs { position: absolute; top: 1rem; right: max(1rem, calc((100% - 880px) / 2)); z-index: 5; display: flex; align-items: center; gap: 0.5rem; }
+.lang-switch { display: flex; padding: 3px; border: 1px solid var(--line); border-radius: 99px; background: var(--card); }
+.lang-switch button { height: 34px; padding: 0 0.8rem; border: 0; border-radius: 99px; background: none; color: var(--muted); font: 600 0.75rem/1 var(--mono); cursor: pointer; }
+.lang-switch button[aria-pressed="true"] { background: var(--accent); color: var(--on-accent); }
 #theme-toggle .lucide-sun { display: none; }
 :root[data-theme="dark"] #theme-toggle .lucide-sun { display: block; }
 :root[data-theme="dark"] #theme-toggle .lucide-moon { display: none; }
@@ -277,6 +281,7 @@ body:has(.lightbox[open]) { overflow: hidden; }
 }
 
 @media (max-width: 699px) {
+    .hero { padding-top: 5rem; }
     .hero-top { grid-template-columns: 1fr; grid-template-areas: "avatar" "title" "name"; }
     .avatar { justify-self: start; width: 58%; max-width: 250px; margin-bottom: 1.5rem; }
     .skill-card, .skill-card:nth-child(n) { grid-column: 1 / -1; gap: 1.5rem; }
@@ -284,7 +289,6 @@ body:has(.lightbox[open]) { overflow: hidden; }
     .nav-link { padding: 0 0.55rem; font-size: 0.8rem; }
     .dock { gap: 0.2rem; }
     .nav-links { gap: 0; }
-    .dock .icon-btn { width: 36px; height: 36px; }
 }
 
 @media (prefers-reduced-motion: reduce) {
