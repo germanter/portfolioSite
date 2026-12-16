@@ -44,21 +44,38 @@ document.addEventListener("DOMContentLoaded", () => {
         lightbox.showModal();
     };
 
-    // 1. Build Header
+    // 1. Build Hero
     const { profile, sections } = portfolioData;
     const headerEl = document.getElementById("header-content");
+
+    const top = el("div", "hero-top");
+    top.appendChild(el("p", "title", profile.title));
+    const name = el("h1", "name");
+    profile.name.split(" ").forEach(word => name.appendChild(el("span", "", word)));
+    top.appendChild(name);
     if (profile.avatar) {
         const img = el("img", "avatar");
         img.src = profile.avatar;
         img.alt = profile.name;
-        headerEl.appendChild(img);
+        top.appendChild(img);
     }
-    headerEl.appendChild(el("h1", "name", profile.name));
-    headerEl.appendChild(el("p", "title", profile.title));
+
+    const bottom = el("div", "hero-bottom");
+    bottom.appendChild(el("blockquote", "about-box", profile.about));
     const linksDiv = el("div", "links-container");
-    profile.links.forEach(link => linksDiv.appendChild(linkEl(link, "btn-link", "link")));
-    headerEl.appendChild(linksDiv);
-    headerEl.appendChild(el("blockquote", "about-box", profile.about));
+    profile.links.forEach(link => {
+        const a = linkEl(link, "btn-link", "link");
+        a.appendChild(icon("arrow-up-right"));
+        linksDiv.appendChild(a);
+    });
+    bottom.appendChild(linksDiv);
+    headerEl.append(top, bottom);
+
+    // Ticker: every tool named in the skills, scrolling
+    const tools = portfolioData.skills.flatMap(skill => skill.items.split(",").map(t => t.trim()));
+    const track = el("div", "ticker-track");
+    [...tools, ...tools].forEach(tool => track.appendChild(el("span", "", tool)));
+    document.getElementById("ticker").appendChild(track);
 
     // 2. Section renderers: one per "type" used in config.js
     const buildSkills = (items) => {
@@ -88,9 +105,11 @@ document.addEventListener("DOMContentLoaded", () => {
         return [ul];
     };
 
-    const buildCards = (items) => items.map(item => {
+    const buildCards = (items) => items.map((item, position) => {
         const card = el("article", "card reveal");
-        card.appendChild(el("h3", "card-title", item.title));
+        card.appendChild(el("span", "card-number", String(position + 1).padStart(2, "0")));
+        // The big number replaces any "1. " typed into the title
+        card.appendChild(el("h3", "card-title", item.title.replace(/^\d+\.\s*/, "")));
         if (item.subtitle) card.appendChild(el("p", "card-subtitle", item.subtitle));
 
         if (item.links && item.links.length > 0) {
@@ -106,7 +125,7 @@ document.addEventListener("DOMContentLoaded", () => {
 
         if (item.bullets && item.bullets.length > 0) {
             const ul = el("ul", "card-bullets");
-            item.bullets.forEach(bullet => ul.appendChild(el("li", "", bullet)));
+            item.bullets.forEach(bullet => ul.appendChild(el("li", bullet.startsWith("**") ? "lead" : "", bullet)));
             card.appendChild(ul);
         }
 
@@ -140,6 +159,7 @@ document.addEventListener("DOMContentLoaded", () => {
     sections.forEach(section => {
         const sectionEl = el("section");
         sectionEl.id = section.id;
+        sectionEl.className = `section section-${section.type} section-${section.id}`;
         const heading = el("h2", "section-title");
         heading.append(icon(section.icon), el("span", "", section.title));
         sectionEl.appendChild(heading);
@@ -156,7 +176,19 @@ document.addEventListener("DOMContentLoaded", () => {
     // 4. Theme toggle
     const toggle = document.getElementById("theme-toggle");
     toggle.append(icon("sun"), icon("moon"));
-    toggle.addEventListener("click", window.toggleTheme);
+    toggle.addEventListener("click", () => {
+        const box = toggle.getBoundingClientRect();
+        window.toggleTheme(box.x + box.width / 2, box.y + box.height / 2);
+    });
+
+    // Spotlight that follows the pointer across cards
+    document.addEventListener("pointermove", event => {
+        const card = event.target.closest(".card, .skill-card");
+        if (!card) return;
+        const box = card.getBoundingClientRect();
+        card.style.setProperty("--mx", `${event.clientX - box.left}px`);
+        card.style.setProperty("--my", `${event.clientY - box.top}px`);
+    });
 
     // 5. Scroll behaviour: active nav item + back to top
     const toTop = document.getElementById("to-top");
@@ -171,6 +203,8 @@ document.addEventListener("DOMContentLoaded", () => {
         if (atBottom) current = sections[sections.length - 1].id;
         Object.entries(navById).forEach(([id, a]) => a.classList.toggle("active", id === current));
         toTop.classList.toggle("visible", window.scrollY > 600);
+        const room = document.documentElement.scrollHeight - window.innerHeight;
+        document.documentElement.style.setProperty("--progress", room > 0 ? window.scrollY / room : 0);
     };
     window.addEventListener("scroll", onScroll, { passive: true });
     onScroll();
