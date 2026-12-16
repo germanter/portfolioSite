@@ -133,12 +133,13 @@ h1.name { grid-area: name; container-type: inline-size; font-weight: 900; line-h
 .btn-link .lucide:last-child { margin-left: auto; }
 
 /* Ticker */
-.ticker-clip { padding-top: 0.5rem; }
-.ticker { display: flex; align-items: center; gap: 0.5rem; border-block: 1px solid var(--line); padding: 0.6rem 0; }
-.ticker-track { display: flex; flex: 1; min-width: 0; gap: 0.5rem; overflow-x: auto; scrollbar-width: none; scroll-snap-type: x mandatory; }
-.ticker-track::-webkit-scrollbar { display: none; }
-.ticker-track span { flex-shrink: 0; scroll-snap-align: start; white-space: nowrap; font: 600 0.95rem/1 var(--mono); color: var(--bright); background: var(--card); border: 1px solid var(--line); border-radius: 99px; padding: 0.75rem 1.1rem; }
-.ticker-btn { display: grid; place-items: center; flex-shrink: 0; width: 36px; height: 36px; border: 0; border-radius: 50%; background: none; color: var(--bright); cursor: pointer; }
+.ticker-clip { overflow: hidden; padding: 1.5rem 0; }
+.ticker { overflow: hidden; background: var(--accent); color: var(--on-accent); rotate: -1.5deg; width: 104%; margin-left: -2%; }
+.ticker-track { display: flex; width: max-content; animation: ticker 35s linear infinite; }
+.ticker span { font: 800 2rem/1 var(--display); text-transform: uppercase; padding: 0.8rem 0; white-space: nowrap; }
+.ticker span::after { content: "✦"; font-size: 0.55em; margin: 0 1.4rem; vertical-align: middle; }
+.ticker:hover .ticker-track { animation-play-state: paused; }
+@keyframes ticker { to { transform: translateX(-50%); } }
 
 /* Section headings */
 .section { padding-top: clamp(4rem, 9vw, 7rem); }
@@ -185,7 +186,7 @@ h1.name { grid-area: name; container-type: inline-size; font-weight: 900; line-h
 :root[data-theme="dark"] .skill-icon-img:is([src*="flask"], [src*="github"], [src*="pandas"], [src*="unity"]) { filter: brightness(0) invert(0.92); }
 
 /* Projects */
-.card { display: flex; flex-direction: column; align-items: flex-start; padding: clamp(1.25rem, 3vw, 2.25rem); margin-bottom: 2rem; }
+.card { --pad: clamp(1.25rem, 3vw, 2.25rem); display: flex; flex-direction: column; align-items: flex-start; overflow: clip; padding: var(--pad); margin-bottom: 2rem; }
 .card-number { font: 900 clamp(3rem, 6vw, 4.5rem)/0.9 var(--display); color: transparent; -webkit-text-stroke: 1.5px var(--accent-text); margin-bottom: 0.75rem; }
 .card-title { font-size: clamp(1.8rem, 4vw, 2.75rem); font-weight: 800; text-wrap: balance; }
 .card-subtitle { font-size: 1.1rem; color: var(--muted); max-width: 60ch; margin-top: 1rem; }
@@ -211,11 +212,11 @@ h1.name { grid-area: name; container-type: inline-size; font-weight: 900; line-h
 /* A leading "**Label:**" becomes a small heading */
 .card-bullets li.lead > strong:first-child { display: block; font: 600 0.75rem/1.5 var(--mono); text-transform: uppercase; letter-spacing: 0.06em; color: var(--accent-text); margin-bottom: 0.4rem; }
 
-.deck { order: 1; width: 100%; display: flex; flex-direction: column; gap: 2rem; margin-top: 2rem; }
-/* Each shot pins a little lower than the last, so they pile up as you scroll */
-.shot { position: sticky; top: calc(1rem + var(--i) * 2.4rem); z-index: 1; display: block; width: 100%; overflow: hidden; border: 1px solid var(--line); border-radius: 16px; background: var(--card); color: var(--muted); box-shadow: 0 -8px 30px rgba(0, 0, 0, 0.18); cursor: zoom-in; }
-.shot-bar { display: flex; justify-content: space-between; align-items: center; height: 2.4rem; padding: 0 1rem; border-bottom: 1px solid var(--line); font: 600 0.75rem/1 var(--mono); }
-.shot-img { display: block; width: 100%; height: auto; max-height: 72vh; object-fit: contain; }
+/* Images run to the card's edges, so the card is the only frame */
+.deck { order: 1; display: flex; flex-direction: column; align-self: stretch; margin: 2rem calc(-1 * var(--pad)) calc(-1 * var(--pad)); position: relative; z-index: 1; }
+.shot { display: block; width: 100%; border: 0; border-top: 1px solid var(--line); background: none; cursor: zoom-in; }
+.shot:focus-visible { outline-offset: -4px; }
+.shot-img { display: block; width: 100%; height: auto; }
 
 /* Lab: same stacking rule, quieter headings than Projects */
 .section-lab .section-title { align-items: flex-start; font-size: clamp(2rem, 4.5vw, 3rem); }
@@ -280,4 +281,6 @@ body:has(.lightbox[open]) { overflow: hidden; }
 @media (prefers-reduced-motion: reduce) {
     html { scroll-behavior: auto; }
     *, *::before, *::after { transition: none !important; animation: none !important; }
+    /* The tool band slides even when system animations are off */
+    .ticker-track { animation: ticker 35s linear infinite !important; }
 }
