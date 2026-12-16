@@ -2,41 +2,44 @@
 <html lang="en">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+    <meta name="color-scheme" content="light dark">
     <link rel="icon" href="https://img.icons8.com/fluency/48/portfolio.png" type="image/png">
     <title>Portfolio | Software Developer</title>
+
+    <!-- Set the theme before first paint, so there is no flash -->
+    <script src="theme.js"></script>
+
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:opsz,wght@14..32,400..700&family=JetBrains+Mono:wght@400;500&display=swap">
     <link rel="stylesheet" href="style.css">
-    
+
     <!-- Load Data first, then Logic -->
+    <script src="https://cdn.jsdelivr.net/npm/lucide@0.468.0/dist/umd/lucide.min.js" defer></script>
     <script src="config.js" defer></script>
     <script src="index.js" defer></script>
 </head>
 <body>
 
-    <div class="container">
-        
-        <!-- Header & About -->
+    <nav class="topbar" aria-label="Sections">
+        <div class="topbar-inner">
+            <div class="nav-links" id="nav-links"></div>
+            <button type="button" class="icon-btn" id="theme-toggle" aria-label="Toggle color theme"></button>
+        </div>
+    </nav>
+
+    <main class="container">
         <header id="header-content"></header>
+        <div id="sections"></div>
+    </main>
 
-        <!-- Technical Arsenal -->
-        <section id="skills">
-            <h2 class="section-title">🛠️ Technical Arsenal</h2>
-            <div id="skills-container"></div>
-        </section>
+    <button type="button" class="icon-btn to-top" id="to-top" aria-label="Back to top"><i data-lucide="arrow-up"></i></button>
 
-        <!-- Featured Projects -->
-        <section id="projects">
-            <h2 class="section-title">🚀 Featured Projects</h2>
-            <div id="projects-container"></div>
-        </section>
-
-        <!-- The Lab -->
-        <section id="lab">
-            <h2 class="section-title">🔬 The Lab (Experiments & Arch Tests)</h2>
-            <div id="lab-container"></div>
-        </section>
-
-    </div>
+    <dialog class="lightbox" id="lightbox" aria-label="Image preview">
+        <button type="button" class="icon-btn lightbox-close" aria-label="Close"><i data-lucide="x"></i></button>
+        <img alt="">
+    </dialog>
 
 </body>
 </html>
