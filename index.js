@@ -71,11 +71,47 @@ document.addEventListener("DOMContentLoaded", () => {
     bottom.appendChild(linksDiv);
     headerEl.append(top, bottom);
 
-    // Ticker: every tool named in the skills, scrolling
+    // Carousel of every tool named in the skills, one step at a time
     const tools = portfolioData.skills.flatMap(skill => skill.items.split(",").map(t => t.trim()));
     const track = el("div", "ticker-track");
     [...tools, ...tools].forEach(tool => track.appendChild(el("span", "", tool)));
-    document.getElementById("ticker").appendChild(track);
+    let index = 0;
+    let timer;
+    const show = (i, behavior = "smooth") => {
+        index = i;
+        track.scrollTo({ left: track.children[i].offsetLeft - track.children[0].offsetLeft, behavior });
+    };
+    // The list is doubled, so jumping by tools.length is invisible
+    const step = (direction) => {
+        if (direction > 0 && index >= tools.length) show(index - tools.length, "instant");
+        if (direction < 0 && index <= 0) show(index + tools.length, "instant");
+        requestAnimationFrame(() => show(index + direction));
+    };
+    const control = (name, label, onClick) => {
+        const button = el("button", "ticker-btn");
+        button.type = "button";
+        button.setAttribute("aria-label", label);
+        button.appendChild(icon(name));
+        button.addEventListener("click", onClick);
+        return button;
+    };
+    const pause = control("pause", "Pause carousel", () => {
+        if (timer) {
+            timer = clearInterval(timer);
+        } else {
+            timer = setInterval(() => step(1), 1800);
+        }
+        pause.replaceChildren(icon(timer ? "pause" : "play"));
+        pause.setAttribute("aria-label", timer ? "Pause carousel" : "Play carousel");
+        drawIcons();
+    });
+    timer = setInterval(() => step(1), 1800);
+    document.getElementById("ticker").append(
+        control("chevron-left", "Previous", () => step(-1)),
+        track,
+        control("chevron-right", "Next", () => step(1)),
+        pause
+    );
 
     // 2. Section renderers: one per "type" used in config.js
     const buildSkills = (items) => {
@@ -130,21 +166,25 @@ document.addEventListener("DOMContentLoaded", () => {
         }
 
         if (item.images && item.images.length > 0) {
-            const imgGrid = el("div", "image-grid");
+            // Screenshots stack like a deck: full width, one below another
+            const deck = el("div", "deck");
             item.images.forEach((imgData, index) => {
                 // Accepts "assets/pic.jpg" or { src: "", alt: "" }
                 const data = typeof imgData === "string" ? { src: imgData } : imgData;
-                const button = el("button", "image-btn");
-                button.type = "button";
-                const img = el("img", "card-img");
+                const shot = el("button", "shot");
+                shot.type = "button";
+                shot.style.setProperty("--i", index);
+                const bar = el("span", "shot-bar");
+                bar.append(el("span", "", `${index + 1} / ${item.images.length}`), icon("maximize-2"));
+                const img = el("img", "shot-img");
                 img.src = data.src;
                 img.alt = data.alt || `${item.title} screenshot ${index + 1}`;
                 img.loading = "lazy";
-                button.appendChild(img);
-                button.addEventListener("click", () => openImage(img));
-                imgGrid.appendChild(button);
+                shot.append(bar, img);
+                shot.addEventListener("click", () => openImage(img));
+                deck.appendChild(shot);
             });
-            card.appendChild(imgGrid);
+            card.appendChild(deck);
         }
         return card;
     });
