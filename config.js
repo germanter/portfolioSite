@@ -1,19 +1,28 @@
 // config.js
 const portfolioData = {
+    // Page sections, in display order. "id" is the data key below, "type" is how it renders
+    // ("skills" or "cards"), "icon" is any Lucide icon name (https://lucide.dev/icons).
+    sections: [
+        { id: "skills", type: "skills", icon: "wrench", navLabel: "Skills", title: "Technical Arsenal" },
+        { id: "projects", type: "cards", icon: "rocket", navLabel: "Projects", title: "Featured Projects" },
+        { id: "lab", type: "cards", icon: "flask-conical", navLabel: "Lab", title: "The Lab (Experiments & Arch Tests)" }
+    ],
+
     profile: {
         name: "Hüseyn Məmmədzadə",
         title: "Data Analyst & Systems Developer",
         avatar: "assets/avatar.jpeg", // Replace with your image name, e.g., "profile.jpg"
         about: "I am a developer who focuses on building fast, durable, and zero-cost architectures. I don't just write code; I design pipelines. Whether it's setting up automated data scrapers, building client-side apps, or optimizing memory in game engines, I believe in the philosophy of keeping systems simple, robust, and maintenance-free. If there isn't a good tool for a problem, I build it myself.",
         links: [
-            { label: "GitHub", url: "https://github.com/" },
-            { label: "LinkedIn", url: "https://www.linkedin.com/in/huseyn-mammadzada-806046394/" },
-            { label: "Email", url: "mailto:huseynmemmedzade416@gmail.com" }
+            { label: "GitHub", icon: "github", url: "https://github.com/" },
+            { label: "LinkedIn", icon: "linkedin", url: "https://www.linkedin.com/in/huseyn-mammadzada-806046394/" },
+            { label: "Email", icon: "mail", url: "mailto:huseynmemmedzade416@gmail.com" }
         ]
     },
 skills: [
         { 
-            category: "Languages", 
+            category: "Languages",
+            icon: "code-xml",
             items: "Python, JavaScript, C#, SQL, HTML/CSS",
             icons: [
                 "https://cdn.jsdelivr.net/gh/devicons/devicon@latest/icons/python/python-original.svg",
@@ -24,7 +33,8 @@ skills: [
             ]
         },
         { 
-            category: "Backend & APIs", 
+            category: "Backend & APIs",
+            icon: "server",
             items: "FastAPI, Flask, Node.js, HTTPX, Fetch API",
             icons: [
                 "https://cdn.jsdelivr.net/gh/devicons/devicon@latest/icons/fastapi/fastapi-original.svg",
@@ -33,7 +43,8 @@ skills: [
             ]
         },
         { 
-            category: "Data & Analytics", 
+            category: "Data & Analytics",
+            icon: "chart-column",
             items: "PowerBI, Pandas, MySQL, Excel",
             icons: [
                 "https://upload.wikimedia.org/wikipedia/commons/c/cf/New_Power_BI_Logo.svg",
@@ -43,7 +54,8 @@ skills: [
             ]
         },
         { 
-            category: "Tools & Architecture", 
+            category: "Tools & Architecture",
+            icon: "blocks",
             items: "GitHub Actions, Playwright, Object Pooling, REST APIs",
             icons: [
                 "https://upload.wikimedia.org/wikipedia/commons/9/91/Octicons-mark-github.svg",
@@ -58,7 +70,7 @@ skills: [
             title: "1. API-Engine: Zero-Cost Automated API Directory",
             subtitle: "A fully automated, self-updating API directory built to solve the problem of outdated, deprecated open-source API lists.",
             links: [
-                { label: "Live Demo", url: "https://api-engine.vercel.app" },
+                { label: "Live Demo", icon: "external-link", url: "https://api-engine.vercel.app" },
                 { label: "GitHub Repo", url: "https://github.com/germanter/apiEngine" }
             ],
             paragraphs: [],
