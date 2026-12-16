@@ -1,16 +1,25 @@
 // index.js
 document.addEventListener("DOMContentLoaded", () => {
 
+    // Set by lang.js. t() picks the right language out of { en, az }
+    const lang = document.documentElement.lang;
+    const t = (value) => (value && typeof value === "object" && "en" in value) ? (value[lang] ?? value.en) : value;
+
     const parseMarkdown = (text) => {
         let parsed = text.replace(/\*\*(.*?)\*\*/g, "<strong>$1</strong>");
         parsed = parsed.replace(/`(.*?)`/g, "<code>$1</code>");
+        if (lang === "az") {
+            portfolioData.englishNames.forEach(word => {
+                parsed = parsed.split(word).join(`<bdi lang="en">${word}</bdi>`);
+            });
+        }
         return parsed;
     };
 
     const el = (tag, classNames = "", innerHTML = "") => {
         const element = document.createElement(tag);
         if (classNames) element.className = classNames;
-        if (innerHTML) element.innerHTML = parseMarkdown(innerHTML);
+        if (innerHTML) element.innerHTML = parseMarkdown(t(innerHTML));
         return element;
     };
 
@@ -72,7 +81,7 @@ document.addEventListener("DOMContentLoaded", () => {
     headerEl.append(top, bottom);
 
     // Ticker: every tool named in the skills, sliding
-    const tools = portfolioData.skills.flatMap(skill => skill.items.split(",").map(t => t.trim()));
+    const tools = portfolioData.skills.flatMap(skill => t(skill.items).split(",").map(t => t.trim()));
     const track = el("div", "ticker-track");
     [...tools, ...tools].forEach(tool => track.appendChild(el("span", "", tool)));
     document.getElementById("ticker").appendChild(track);
@@ -109,7 +118,7 @@ document.addEventListener("DOMContentLoaded", () => {
         const card = el("article", "card reveal");
         card.appendChild(el("span", "card-number", String(position + 1).padStart(2, "0")));
         // The big number replaces any "1. " typed into the title
-        card.appendChild(el("h3", "card-title", item.title.replace(/^\d+\.\s*/, "")));
+        card.appendChild(el("h3", "card-title", t(item.title).replace(/^\d+\.\s*/, "")));
         if (item.subtitle) card.appendChild(el("p", "card-subtitle", item.subtitle));
 
         if (item.links && item.links.length > 0) {
@@ -121,11 +130,12 @@ document.addEventListener("DOMContentLoaded", () => {
             card.appendChild(cardLinks);
         }
 
-        (item.paragraphs || []).forEach(p => card.appendChild(el("p", "card-text", p)));
+        (t(item.paragraphs) || []).forEach(p => card.appendChild(el("p", "card-text", p)));
 
-        if (item.bullets && item.bullets.length > 0) {
+        const bullets = t(item.bullets);
+        if (bullets && bullets.length > 0) {
             const ul = el("ul", "card-bullets");
-            item.bullets.forEach(bullet => ul.appendChild(el("li", bullet.startsWith("**") ? "lead" : "", bullet)));
+            bullets.forEach(bullet => ul.appendChild(el("li", bullet.startsWith("**") ? "lead" : "", bullet)));
             card.appendChild(ul);
         }
 
@@ -139,7 +149,7 @@ document.addEventListener("DOMContentLoaded", () => {
                 shot.type = "button";
                 const img = el("img", "shot-img");
                 img.src = data.src;
-                img.alt = data.alt || `${item.title} screenshot ${index + 1}`;
+                img.alt = t(data.alt) || `${t(item.title)} ${t(portfolioData.ui.screenshot)} ${index + 1}`;
                 img.loading = "lazy";
                 shot.appendChild(img);
                 shot.addEventListener("click", () => openImage(img));
@@ -223,8 +233,51 @@ document.addEventListener("DOMContentLoaded", () => {
         });
     }
 
+    // 7. Language switch
+    const { ui } = portfolioData;
+    document.title = t(ui.pageTitle);
+    toggle.setAttribute("aria-label", t(ui.theme));
+    toTop.setAttribute("aria-label", t(ui.top));
+    lightbox.querySelector("button").setAttribute("aria-label", t(ui.close));
+
+    // Switching reloads the page, so remember which block the visitor was reading
+    const blocks = () => [...document.querySelectorAll("header.hero, .section, .card, .skill-card")];
+    const langToggle = document.getElementById("lang-toggle");
+    langToggle.textContent = lang === "az" ? "EN" : "AZ";
+    langToggle.setAttribute("aria-label", t(ui.language));
+    langToggle.addEventListener("click", () => {
+        const list = blocks();
+        let i = list.length - 1;
+        while (i > 0 && list[i].getBoundingClientRect().top > 100) i--;
+        try {
+            sessionStorage.setItem("place", JSON.stringify([i, list[i].getBoundingClientRect().top]));
+        } catch (e) { /* storage blocked: the page just opens at the top */ }
+        history.scrollRestoration = "manual";
+        window.toggleLang();
+    });
+
     drawIcons();
 
-    // Content is built after load, so re-apply a #section link
-    if (location.hash) document.getElementById(location.hash.slice(1))?.scrollIntoView();
+    // Content is built after load, so restore the reading place or a #section link
+    let place = null;
+    try {
+        place = JSON.parse(sessionStorage.getItem("place"));
+        sessionStorage.removeItem("place");
+    } catch (e) { /* ignore */ }
+    if (place) {
+        const restore = () => {
+            const block = blocks()[place[0]];
+            block.classList.remove("pending");
+            window.scrollTo({ top: block.getBoundingClientRect().top + window.scrollY - place[1], behavior: "instant" });
+        };
+        restore();
+        // Web fonts change text heights, so settle once more when they arrive
+        document.fonts.ready.then(() => requestAnimationFrame(restore));
+        // Same when screenshots above load late, until the visitor takes over
+        document.addEventListener("load", restore, true);
+        ["wheel", "touchstart", "pointerdown", "keydown"].forEach(type =>
+            window.addEventListener(type, () => document.removeEventListener("load", restore, true), { once: true }));
+    } else if (location.hash) {
+        document.getElementById(location.hash.slice(1))?.scrollIntoView();
+    }
 });
