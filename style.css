@@ -133,11 +133,16 @@ h1.name { grid-area: name; container-type: inline-size; font-weight: 900; line-h
 .btn-link .lucide:last-child { margin-left: auto; }
 
 /* Ticker */
-.ticker-clip { overflow: hidden; padding: 1.5rem 0; }
-.ticker { overflow: hidden; background: var(--accent); color: var(--on-accent); rotate: -1.5deg; width: 104%; margin-left: -2%; }
-.ticker-track { display: flex; width: max-content; animation: ticker 35s linear infinite; }
-.ticker span { font: 800 2rem/1 var(--display); text-transform: uppercase; padding: 0.8rem 0; white-space: nowrap; }
-.ticker span::after { content: "✦"; font-size: 0.55em; margin: 0 1.4rem; vertical-align: middle; }
+.ticker-clip { padding-top: 0.5rem; }
+.ticker {
+    overflow: hidden;
+    border-block: 1px solid var(--line);
+    -webkit-mask-image: linear-gradient(90deg, transparent, #000 12%, #000 88%, transparent);
+    mask-image: linear-gradient(90deg, transparent, #000 12%, #000 88%, transparent);
+}
+.ticker-track { display: flex; width: max-content; animation: ticker 40s linear infinite; }
+.ticker span { font: 600 0.85rem/1 var(--mono); color: var(--bright); padding: 1rem 0; white-space: nowrap; }
+.ticker span::after { content: "✦"; color: var(--accent-text); margin: 0 1.5rem; }
 .ticker:hover .ticker-track { animation-play-state: paused; }
 @keyframes ticker { to { transform: translateX(-50%); } }
 
@@ -282,5 +287,5 @@ body:has(.lightbox[open]) { overflow: hidden; }
     html { scroll-behavior: auto; }
     *, *::before, *::after { transition: none !important; animation: none !important; }
     /* The tool band slides even when system animations are off */
-    .ticker-track { animation: ticker 35s linear infinite !important; }
+    .ticker-track { animation: ticker 40s linear infinite !important; }
 }
