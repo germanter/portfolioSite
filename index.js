@@ -1,6 +1,6 @@
 // index.js
 document.addEventListener("DOMContentLoaded", () => {
-    
+
     const parseMarkdown = (text) => {
         let parsed = text.replace(/\*\*(.*?)\*\*/g, "<strong>$1</strong>");
         parsed = parsed.replace(/`(.*?)`/g, "<code>$1</code>");
@@ -14,85 +14,182 @@ document.addEventListener("DOMContentLoaded", () => {
         return element;
     };
 
-    // 1. Build Header
-    const headerEl = document.getElementById("header-content");
-    if (portfolioData.profile.avatar) {
-        const img = el("img", "avatar");
-        img.src = portfolioData.profile.avatar;
-        headerEl.appendChild(img);
-    }
-    headerEl.appendChild(el("h1", "name", portfolioData.profile.name));
-    headerEl.appendChild(el("h2", "title", portfolioData.profile.title));
-    const linksDiv = el("div", "links-container");
-    portfolioData.profile.links.forEach(link => {
-        const a = el("a", "btn-link", link.label);
+    // Lucide placeholder; swapped for an SVG by drawIcons()
+    const icon = (name) => {
+        const i = document.createElement("i");
+        i.dataset.lucide = name;
+        return i;
+    };
+    // The page still works if the icon CDN is unreachable
+    const drawIcons = () => window.lucide && window.lucide.createIcons();
+
+    const linkEl = (link, className, fallbackIcon) => {
+        const a = el("a", className);
         a.href = link.url;
-        a.target = "_blank";
-        linksDiv.appendChild(a);
-    });
-    headerEl.appendChild(linksDiv);
-    headerEl.appendChild(el("blockquote", "about-box", portfolioData.profile.about));
-
-    // 2. Build Skills
-    const skillsContainer = document.getElementById("skills-container");
-    const ulSkills = el("ul", "skills-list");
-    portfolioData.skills.forEach(skill => {
-        const li = el("li", "skill-card");
-        li.appendChild(el("div", "skill-text", `<strong>${skill.category}:</strong> ${skill.items}`));
-        if (skill.icons && skill.icons.length > 0) {
-            const iconDiv = el("div", "skill-icons");
-            skill.icons.forEach(src => {
-                const img = el("img", "skill-icon-img");
-                img.src = src;
-                iconDiv.appendChild(img);
-            });
-            li.appendChild(iconDiv);
+        if (!link.url.startsWith("mailto:")) {
+            a.target = "_blank";
+            a.rel = "noopener noreferrer";
         }
-        ulSkills.appendChild(li);
-    });
-    skillsContainer.appendChild(ulSkills);
-
-    // 3. Build Projects & Lab
-    const buildCards = (dataArray, containerId) => {
-        const container = document.getElementById(containerId);
-        dataArray.forEach(item => {
-            const card = el("div", "card");
-            card.appendChild(el("h3", "card-title", item.title));
-            if (item.subtitle) card.appendChild(el("p", "card-subtitle", item.subtitle));
-
-            if (item.links && item.links.length > 0) {
-                const cardLinks = el("div", "card-links");
-                item.links.forEach(link => {
-                    const a = el("a", "card-link", `🔗 ${link.label}`);
-                    a.href = link.url;
-                    a.target = "_blank";
-                    cardLinks.appendChild(a);
-                });
-                card.appendChild(cardLinks);
-            }
-
-            if (item.bullets && item.bullets.length > 0) {
-                const ul = el("ul", "card-bullets");
-                item.bullets.forEach(bullet => ul.appendChild(el("li", "", bullet)));
-                card.appendChild(ul);
-            }
-
-            // FIXED IMAGE LOGIC
-            if (item.images && item.images.length > 0) {
-                const imgGrid = el("div", "image-grid");
-                item.images.forEach(imgData => {
-                    const img = el("img", "card-img");
-                    // If you just put a string like "assets/pic.jpg", it uses it.
-                    // If you put an object {src: "", alt: ""}, it handles that too.
-                    img.src = (typeof imgData === 'string') ? imgData : imgData.src;
-                    imgGrid.appendChild(img);
-                });
-                card.appendChild(imgGrid);
-            }
-            container.appendChild(card);
-        });
+        a.append(icon(link.icon || fallbackIcon), el("span", "", link.label));
+        return a;
     };
 
-    buildCards(portfolioData.projects, "projects-container");
-    buildCards(portfolioData.lab, "lab-container");
+    // Lightbox
+    const lightbox = document.getElementById("lightbox");
+    const lightboxImg = lightbox.querySelector("img");
+    lightbox.addEventListener("click", () => lightbox.close());
+    const openImage = (img) => {
+        lightboxImg.src = img.src;
+        lightboxImg.alt = img.alt;
+        lightbox.showModal();
+    };
+
+    // 1. Build Header
+    const { profile, sections } = portfolioData;
+    const headerEl = document.getElementById("header-content");
+    if (profile.avatar) {
+        const img = el("img", "avatar");
+        img.src = profile.avatar;
+        img.alt = profile.name;
+        headerEl.appendChild(img);
+    }
+    headerEl.appendChild(el("h1", "name", profile.name));
+    headerEl.appendChild(el("p", "title", profile.title));
+    const linksDiv = el("div", "links-container");
+    profile.links.forEach(link => linksDiv.appendChild(linkEl(link, "btn-link", "link")));
+    headerEl.appendChild(linksDiv);
+    headerEl.appendChild(el("blockquote", "about-box", profile.about));
+
+    // 2. Section renderers: one per "type" used in config.js
+    const buildSkills = (items) => {
+        const ul = el("ul", "skills-list");
+        items.forEach(skill => {
+            const li = el("li", "skill-card reveal");
+            const text = el("div", "skill-text");
+            const heading = el("h3", "skill-category");
+            if (skill.icon) heading.appendChild(icon(skill.icon));
+            heading.appendChild(el("span", "", skill.category));
+            text.append(heading, el("p", "skill-items", skill.items));
+            li.appendChild(text);
+
+            if (skill.icons && skill.icons.length > 0) {
+                const iconDiv = el("div", "skill-icons");
+                skill.icons.forEach(src => {
+                    const img = el("img", "skill-icon-img");
+                    img.src = src;
+                    img.alt = "";
+                    img.loading = "lazy";
+                    iconDiv.appendChild(img);
+                });
+                li.appendChild(iconDiv);
+            }
+            ul.appendChild(li);
+        });
+        return [ul];
+    };
+
+    const buildCards = (items) => items.map(item => {
+        const card = el("article", "card reveal");
+        card.appendChild(el("h3", "card-title", item.title));
+        if (item.subtitle) card.appendChild(el("p", "card-subtitle", item.subtitle));
+
+        if (item.links && item.links.length > 0) {
+            const cardLinks = el("div", "card-links");
+            item.links.forEach(link => {
+                const fallback = /github\.com/.test(link.url) ? "github" : "external-link";
+                cardLinks.appendChild(linkEl(link, "card-link", fallback));
+            });
+            card.appendChild(cardLinks);
+        }
+
+        (item.paragraphs || []).forEach(p => card.appendChild(el("p", "card-text", p)));
+
+        if (item.bullets && item.bullets.length > 0) {
+            const ul = el("ul", "card-bullets");
+            item.bullets.forEach(bullet => ul.appendChild(el("li", "", bullet)));
+            card.appendChild(ul);
+        }
+
+        if (item.images && item.images.length > 0) {
+            const imgGrid = el("div", "image-grid");
+            item.images.forEach((imgData, index) => {
+                // Accepts "assets/pic.jpg" or { src: "", alt: "" }
+                const data = typeof imgData === "string" ? { src: imgData } : imgData;
+                const button = el("button", "image-btn");
+                button.type = "button";
+                const img = el("img", "card-img");
+                img.src = data.src;
+                img.alt = data.alt || `${item.title} screenshot ${index + 1}`;
+                img.loading = "lazy";
+                button.appendChild(img);
+                button.addEventListener("click", () => openImage(img));
+                imgGrid.appendChild(button);
+            });
+            card.appendChild(imgGrid);
+        }
+        return card;
+    });
+
+    const renderers = { skills: buildSkills, cards: buildCards };
+
+    // 3. Build Sections + Navigation
+    const sectionsEl = document.getElementById("sections");
+    const nav = document.getElementById("nav-links");
+    const navById = {};
+
+    sections.forEach(section => {
+        const sectionEl = el("section");
+        sectionEl.id = section.id;
+        const heading = el("h2", "section-title");
+        heading.append(icon(section.icon), el("span", "", section.title));
+        sectionEl.appendChild(heading);
+        sectionEl.append(...renderers[section.type](portfolioData[section.id]));
+        sectionsEl.appendChild(sectionEl);
+
+        const a = el("a", "nav-link");
+        a.href = `#${section.id}`;
+        a.append(icon(section.icon), el("span", "", section.navLabel || section.title));
+        nav.appendChild(a);
+        navById[section.id] = a;
+    });
+
+    // 4. Theme toggle
+    const toggle = document.getElementById("theme-toggle");
+    toggle.append(icon("sun"), icon("moon"));
+    toggle.addEventListener("click", window.toggleTheme);
+
+    // 5. Scroll behaviour: active nav item + back to top
+    const toTop = document.getElementById("to-top");
+    toTop.addEventListener("click", () => window.scrollTo({ top: 0 }));
+
+    const onScroll = () => {
+        const atBottom = window.innerHeight + window.scrollY >= document.body.scrollHeight - 4;
+        let current = "";
+        sections.forEach(({ id }) => {
+            if (document.getElementById(id).getBoundingClientRect().top < window.innerHeight * 0.35) current = id;
+        });
+        if (atBottom) current = sections[sections.length - 1].id;
+        Object.entries(navById).forEach(([id, a]) => a.classList.toggle("active", id === current));
+        toTop.classList.toggle("visible", window.scrollY > 600);
+    };
+    window.addEventListener("scroll", onScroll, { passive: true });
+    onScroll();
+
+    // 6. Fade cards in as they scroll into view
+    if ("IntersectionObserver" in window && !window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+        const observer = new IntersectionObserver(entries => entries.forEach(entry => {
+            if (!entry.isIntersecting) return;
+            entry.target.classList.remove("pending");
+            observer.unobserve(entry.target);
+        }), { rootMargin: "0px 0px -40px 0px" });
+        document.querySelectorAll(".reveal").forEach(node => {
+            node.classList.add("pending");
+            observer.observe(node);
+        });
+    }
+
+    drawIcons();
+
+    // Content is built after load, so re-apply a #section link
+    if (location.hash) document.getElementById(location.hash.slice(1))?.scrollIntoView();
 });
